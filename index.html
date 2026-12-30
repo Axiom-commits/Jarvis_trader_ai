@@ -697,6 +697,41 @@ function jarvisCalculateLotSize() {
 
     field.addEventListener("input", jarvisCalculateLotSize);
     field.addEventListener("change", jarvisCalculateLotSize);
+// JARVIS TRADE VALIDATION
+
+function jarvisValidateTrade() {
+    const entry = Number(document.getElementById("entry").value);
+    const stop = Number(document.getElementById("stop-loss").value);
+    const lot = Number(document.getElementById("lot-size").value);
+    const pair = document.getElementById("trade-pair").value;
+
+    const balance = Number(
+        document.getElementById("balance").textContent
+        .replace(/[^0-9.-]/g, "")
+    );
+
+    if (!entry || !stop || !lot || !pair) {
+        alert("JARVIS: Enter all trade details first.");
+        return false;
+    }
+
+    if (entry === stop) {
+        alert("JARVIS: Entry and stop-loss cannot be equal.");
+        return false;
+    }
+
+    if (lot < 0.01) {
+        alert("JARVIS: Lot size is below the 0.01 minimum.");
+        return false;
+    }
+
+    if (lot > (balance * 0.005) / (Math.abs(entry - stop) / 0.0001 * 10)) {
+        alert("JARVIS: Lot size exceeds the 0.5% risk limit.");
+        return false;
+    }
+
+    return true;
+}
 });
 </script>
 </body>
