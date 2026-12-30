@@ -1,42 +1,81 @@
-// JARVIS TRADER AI v0.1 — educational simulation only.
-// No broker connection, live prices, account access, or order execution.
 
-const logList = document.getElementById("log");
-const toastEl = document.getElementById("toast");
+const Jarvis = {
+  balance: 10000,
+  positions: [],
+  history: [],
 
-function log(message) {
-  const item = document.createElement("li");
-  item.innerHTML = '<span class="log-dot"></span><span></span><time>Now</time>';
-  item.querySelector("span:nth-child(2)").textContent = message;
-  logList.prepend(item);
-}
-function toast(message) {
-  toastEl.textContent = message;
-  toastEl.classList.add("show");
-  setTimeout(() => toastEl.classList.remove("show"), 2400);
-}
+  analyse(price, previousPrice) {
+    if (price > previousPrice) {
+      return "BUY";
+    }
+    if (price < previousPrice) {
+      return "SELL";
+    }
+    return "WAIT";
+  },
 
-document.getElementById("analyseBtn").addEventListener("click", () => {
-  const pair = document.getElementById("pair").value;
-  const timeframe = document.getElementById("timeframe").value;
-  // Deliberately illustrative, not calculated from market data.
-  const examples = [
-    ["WAIT", "No reliable live market feed is connected. Wait for verified price data and confirmation."],
-    ["BUY WATCH", "Illustrative bullish setup only. This is not a real entry signal."],
-    ["SELL WATCH", "Illustrative bearish setup only. This is not a real entry signal."]
-  ];
-  const pick = examples[Math.floor(Math.random() * examples.length)];
-  document.getElementById("signal").textContent = pick[0];
-  document.getElementById("signalText").textContent = `${pair} · ${timeframe}: ${pick[1]}`;
-  log(`Sample analysis generated for ${pair} (${timeframe}).`);
-});
+  calculateRisk(balance, riskPercent = 1) {
+    return balance * (riskPercent / 100);
+  },
 
-document.getElementById("safetyBtn").addEventListener("click", () => {
-  toast("Safety: simulation only; no real orders; never share broker passwords or API secrets.");
-  log("Safety rules opened.");
-});
+  createTrade(direction, entry, stopLoss, takeProfit, lotSize = 0.01) {
+    if (!["BUY", "SELL"].includes(direction)) {
+      throw new Error("Invalid trade direction");
+    }
 
-document.getElementById("clearLog").addEventListener("click", () => {
-  logList.innerHTML = "";
-  log("Activity log cleared.");
-});
+    if (![entry, stopLoss, takeProfit, lotSize].every(Number.isFinite) ||
+        entry <= 0 || lotSize <= 0) {
+      throw new Error("Invalid trade values");
+    }
+
+    if (direction === "BUY" &&
+        !(stopLoss < entry && takeProfit > entry)) {
+      throw new Error("BUY requires SL below entry and TP above entry");
+    }
+
+    if (direction === "SELL" &&
+        !(stopLoss > entry && takeProfit < entry)) {
+      throw new Error("SELL requires SL above entry and TP below entry");
+    }
+
+    const trade = {
+      id: Date.now(),
+      direction,
+      entry,
+      stopLoss,
+      takeProfit,
+      lotSize,
+      status: "AWAITING_APPROVAL",
+      createdAt: new Date().toISOString()
+    };
+
+    this.positions.push(trade);
+    return trade;
+  },
+
+  approveTrade(id) {
+    const trade = this.positions.find(t => t.id === id);
+
+    if (!trade || trade.status !== "AWAITING_APPROVAL") {
+      throw new Error("Trade not awaiting approval");
+    }
+
+    trade.status = "SIMULATED_OPEN";
+    return trade;
+  },
+
+  rejectTrade(id) {
+    const trade = this.positions.find(t => t.id === id);
+
+    if (!trade || trade.status !== "AWAITING_APPROVAL") {
+      throw new Error("Trade not awaiting approval");
+    }
+
+    trade.status = "REJECTED";
+    return trade;
+  }
+};
+
+window.Jarvis = Jarvis;
+
+console.log("JARVIS Trading Engine loaded.");
