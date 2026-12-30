@@ -449,64 +449,150 @@ window.JarvisScanner = {
 console.log("JARVIS scanner engine loaded.");
 const JARVIS_API = "https://biquote.io/api/";
 
+  
 async function jarvisScanMarket() {
-    const pair = document.getElementById("forex-pair").value;
     const status = document.getElementById("scanner-status");
     const result = document.getElementById("scanner-result");
     const button = document.getElementById("scan-button");
 
+    const pairs = [
+        "EURUSD", "GBPUSD", "USDJPY", "USDCHF",
+        "AUDUSD", "USDCAD", "NZDUSD", "EURGBP",
+        "EURJPY", "GBPJPY", "AUDJPY", "EURAUD",
+        "EURCHF", "GBPAUD", "GBPCAD", "NZDJPY",
+        "AUDCAD", "CADJPY"
+    ];
+
     button.disabled = true;
-    status.textContent = "JARVIS: FETCHING MARKET DATA...";
-    result.textContent = "Analysing " + pair + "...";
+    status.textContent = "JARVIS: SCANNING 18 FOREX PAIRS...";
+    result.textContent = "Please wait while JARVIS checks the markets.";
+
+    const completed = [];
+    const failed = [];
 
     try {
-        const response = await fetch(
-            JARVIS_API + pair + "/ohlc?interval=15m&limit=100"
-        );
+        for (let i = 0; i < pairs.length; i++) {
+            const pair = pairs[i];
 
-        if (!response.ok) {
-            throw new Error("Market data unavailable");
+            status.textContent =
+                "JARVIS: SCANNING " + pair +
+                " (" + (i + 1) + "/18)";
+
+            try {
+                const response = await fetch(
+                    JARVIS_API + pair +
+                    "/ohlc?interval=15m&limit=100"
+                );
+
+                if (!response.ok) {
+                    throw new Error("HTTP " + response.status);
+                }
+
+                const data = await response.json();
+
+                if (!Array.isArray(data.bars)) {
+                    throw new Error("Invalid candle response");
+                }
+
+                const candles = data.bars
+                    .filter(c => c.isOpen === false)
+                    .reverse()
+                    .map(c => ({ close: Number(c.close) }));
+
+                const analysis =
+                    window.JarvisScanner.analyse(pair, candles);
+
+                if (analysis.signal !== "WAIT" &&
+                    Number.isFinite(analysis.ema20) &&
+                    Number.isFinite(analysis.ema50) &&
+                    Number.isFinite(analysis.price) &&
+                    Number.isFinite(analysis.rsi)) {
+
+                    analysis.score =
+                        Math.abs(analysis.ema20 - analysis.ema50)
+                        / analysis.price * 10000
+                        + Math.abs(analysis.rsi - 50);
+
+                    completed.push(analysis);
+                } else {
+                    completed.push(analysis);
+                }
+
+            } catch (error) {
+                failed.push({
+                    pair: pair,
+                    error: error.message
+                });
+            }
         }
 
-        const data = await response.json();
+        const signals = completed
+            .filter(a => a.signal === "BUY" ||
+                         a.signal === "SELL")
+            .sort((a, b) => b.score - a.score);
 
-        const candles = data.bars
-            .filter(c => c.isOpen === false)
-            .reverse()
-            .map(c => ({
-                close: Number(c.close)
-            }));
-
-        if (!window.JarvisScanner) {
-            throw new Error("Scanner engine not loaded");
-        }
-
-        const analysis = window.JarvisScanner.analyse(
-            pair,
-            candles
+        const waiting = completed.filter(
+            a => a.signal === "WAIT"
         );
 
-        status.textContent = "JARVIS ANALYSIS COMPLETE";
-
-        result.innerHTML = `
-            <h3>${analysis.symbol}: ${analysis.signal}</h3>
-            <p>Price: ${analysis.price ?? "Unavailable"}</p>
-            <p>EMA 20: ${analysis.ema20 ?? "Unavailable"}</p>
-            <p>EMA 50: ${analysis.ema50 ?? "Unavailable"}</p>
-            <p>RSI 14: ${analysis.rsi ?? "Unavailable"}</p>
-            <p>Timeframe: M15</p>
-            <p>Execution: DISABLED</p>
-            <p>${analysis.reason ?? "Signal based on technical indicators."}</p>
+        let output = `
+            <h3>JARVIS MULTI-PAIR REPORT</h3>
+            <p>Pairs checked: ${pairs.length}</p>
+            <p>BUY/SELL signals: ${signals.length}</p>
+            <p>WAIT signals: ${waiting.length}</p>
+            <p>Unavailable pairs: ${failed.length}</p>
+            <hr>
+            <h3>RANKED OPPORTUNITIES</h3>
         `;
 
+        if (signals.length === 0) {
+            output += "<p>No BUY or SELL signals found.</p>";
+        }
+
+        signals.forEach((a, index) => {
+            output += `
+                <div>
+                    <h4>${index + 1}. ${a.symbol} — ${a.signal}</h4>
+                    <p>Price: ${a.price}</p>
+                    <p>EMA 20: ${a.ema20.toFixed(5)}</p>
+                    <p>EMA 50: ${a.ema50.toFixed(5)}</p>
+                    <p>RSI: ${a.rsi.toFixed(2)}</p>
+                    <p>Technical score: ${a.score.toFixed(2)}</p>
+                </div>
+                <hr>
+            `;
+        });
+
+        output += "<h3>WAITING PAIRS</h3>";
+
+        output += waiting.length
+            ? "<p>" + waiting.map(a => a.symbol).join(", ") + "</p>"
+            : "<p>None</p>";
+
+        output += "<h3>UNAVAILABLE PAIRS</h3>";
+
+        output += failed.length
+            ? "<p>" + failed.map(a =>
+                a.pair + ": " + a.error
+              ).join("<br>") + "</p>"
+            : "<p>All requested pairs returned data.</p>";
+
+        output += `
+            <p><strong>Execution: DISABLED</strong></p>
+            <p>All trades require your approval.</p>
+        `;
+
+        result.innerHTML = output;
+        status.textContent = "JARVIS: SCAN COMPLETE";
+
     } catch (error) {
-        status.textContent = "CONNECTION FAILED: " + error.message;
-        result.textContent = "Connection failed: " + error.message;
-            ". Check your internet connection or data provider.";
+        status.textContent = "SCANNER ERROR";
+        result.textContent = error.message;
     }
 
     button.disabled = false;
 }
+
 
 document.getElementById("scan-button")
     .addEventListener("click", jarvisScanMarket);
