@@ -703,21 +703,25 @@ function jarvisCalculateLotSize() {
 function jarvisValidateTrade() {
     const entry = Number(document.getElementById("entry").value);
     const stop = Number(document.getElementById("stop-loss").value);
+    const target = Number(document.getElementById("take-profit").value);
     const lot = Number(document.getElementById("lot-size").value);
     const pair = document.getElementById("trade-pair").value;
+    const direction = document.getElementById("direction").value;
 
     const balance = Number(
         document.getElementById("balance").textContent
         .replace(/[^0-9.-]/g, "")
     );
 
-    if (!entry || !stop || !lot || !pair) {
-        alert("JARVIS: Enter all trade details first.");
+    if (![entry, stop, target, lot, balance].every(Number.isFinite) ||
+        entry <= 0 || stop <= 0 || target <= 0 || lot <= 0 ||
+        balance <= 0) {
+        alert("JARVIS: Enter valid trade details.");
         return false;
     }
 
-    if (entry === stop) {
-        alert("JARVIS: Entry and stop-loss cannot be equal.");
+    if (!pair.endsWith("USD")) {
+        alert("JARVIS: Current risk calculator supports USD-quoted pairs only.");
         return false;
     }
 
@@ -726,12 +730,29 @@ function jarvisValidateTrade() {
         return false;
     }
 
-    if (lot > (balance * 0.005) / (Math.abs(entry - stop) / 0.0001 * 10)) {
-        alert("JARVIS: Lot size exceeds the 0.5% risk limit.");
+    if (direction === "BUY" &&
+        !(stop < entry && target > entry)) {
+        alert("JARVIS: BUY requires SL below entry and TP above entry.");
+        return false;
+    }
+
+    if (direction === "SELL" &&
+        !(stop > entry && target < entry)) {
+        alert("JARVIS: SELL requires SL above entry and TP below entry.");
+        return false;
+    }
+
+    const stopPips = Math.abs(entry - stop) / 0.0001;
+    const plannedRisk = stopPips * 10 * lot;
+    const maximumRisk = balance * 0.005;
+
+    if (plannedRisk > maximumRisk + 0.001) {
+        alert("JARVIS: Trade exceeds your 0.5% risk limit.");
         return false;
     }
 
     return true;
+}
 }
 });
 </script>
