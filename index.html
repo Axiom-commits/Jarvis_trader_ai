@@ -755,6 +755,108 @@ function jarvisValidateTrade() {
 }
 }
 });
+  // JARVIS DEMO TRADE BUTTON CONNECTIONS
+
+let jarvisPendingTradeId = null;
+
+function jarvisRefreshTradeDisplay() {
+    const positions = window.Jarvis.positions;
+
+    document.getElementById("position-count").textContent =
+        positions.filter(t => t.status === "SIMULATED_OPEN").length;
+
+    document.getElementById("trade-count").textContent =
+        positions.length;
+
+    document.getElementById("positions").textContent =
+        positions.length
+        ? positions.map(t =>
+            `${t.symbol || "Forex"} | ${t.direction} | ${t.lotSize} lots | ${t.status}`
+          ).join("\n")
+        : "No simulated positions yet.";
+}
+
+// CREATE DEMO TRADE
+document.getElementById("create-trade")
+.addEventListener("click", function() {
+
+    if (!jarvisValidateTrade()) return;
+
+    if (jarvisPendingTradeId !== null) {
+        alert("JARVIS: Approve or reject the pending trade first.");
+        return;
+    }
+
+    try {
+        const pair = document.getElementById("trade-pair").value;
+        const direction = document.getElementById("direction").value;
+        const entry = Number(document.getElementById("entry").value);
+        const stop = Number(document.getElementById("stop-loss").value);
+        const target = Number(document.getElementById("take-profit").value);
+        const lot = Number(document.getElementById("lot-size").value);
+
+        const trade = window.Jarvis.createTrade(
+            direction, entry, stop, target, lot
+        );
+
+        trade.symbol = pair;
+        jarvisPendingTradeId = trade.id;
+
+        document.getElementById("trade-message").textContent =
+            "JARVIS: Trade created. Awaiting your manual approval.";
+
+        jarvisRefreshTradeDisplay();
+
+    } catch(error) {
+        alert("JARVIS: " + error.message);
+    }
+});
+
+// APPROVE DEMO TRADE
+document.getElementById("approve-trade")
+.addEventListener("click", function() {
+
+    if (jarvisPendingTradeId === null) {
+        alert("JARVIS: No trade awaiting approval.");
+        return;
+    }
+
+    try {
+        window.Jarvis.approveTrade(jarvisPendingTradeId);
+        jarvisPendingTradeId = null;
+
+        document.getElementById("trade-message").textContent =
+            "JARVIS: Demo trade approved and simulated as OPEN.";
+
+        jarvisRefreshTradeDisplay();
+
+    } catch(error) {
+        alert(error.message);
+    }
+});
+
+// REJECT DEMO TRADE
+document.getElementById("reject-trade")
+.addEventListener("click", function() {
+
+    if (jarvisPendingTradeId === null) {
+        alert("JARVIS: No trade awaiting approval.");
+        return;
+    }
+
+    try {
+        window.Jarvis.rejectTrade(jarvisPendingTradeId);
+        jarvisPendingTradeId = null;
+
+        document.getElementById("trade-message").textContent =
+            "JARVIS: Demo trade rejected.";
+
+        jarvisRefreshTradeDisplay();
+
+    } catch(error) {
+        alert(error.message);
+    }
+});
 </script>
 </body>
 </html>
