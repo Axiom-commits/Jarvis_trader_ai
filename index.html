@@ -657,6 +657,64 @@ async function jarvisScanMarket() {
 
 document.getElementById("scan-button")
     .addEventListener("click", jarvisScanMarket);
+  // JARVIS AUTOMATIC LOT SIZE CALCULATOR
+
+function jarvisCalculateLotSize() {
+    const balance = Number(
+        document.getElementById("balance").textContent
+        .replace(/[^0-9.-]/g, "")
+    );
+
+    const entry = Number(document.getElementById("entry").value);
+    const stopLoss = Number(document.getElementById("stop-loss").value);
+
+    const pair = document.getElementById("trade-pair").value;
+
+    const lotInput = document.getElementById("lot-size");
+    const riskAmount = balance * 0.005;
+
+    if (
+        !Number.isFinite(entry) ||
+        !Number.isFinite(stopLoss) ||
+        entry <= 0 ||
+        stopLoss <= 0 ||
+        entry === stopLoss
+    ) {
+        lotInput.value = "0.01";
+        return;
+    }
+
+    const pipSize = pair.includes("JPY") ? 0.01 : 0.0001;
+    const stopPips = Math.abs(entry - stopLoss) / pipSize;
+
+    if (stopPips <= 0) return;
+
+    // Approximate pip value for USD-quoted pairs only.
+    if (!pair.endsWith("USD")) {
+        lotInput.value = "0.01";
+        return;
+    }
+
+    const pipValuePerLot = 10;
+    const calculatedLot =
+        riskAmount / (stopPips * pipValuePerLot);
+
+    const safeLot = Math.floor(calculatedLot * 100) / 100;
+
+    lotInput.value = Math.max(0.01, safeLot).toFixed(2);
+}
+
+["entry", "stop-loss", "trade-pair"].forEach(id => {
+    document.getElementById(id).addEventListener(
+        "input",
+        jarvisCalculateLotSize
+    );
+
+    document.getElementById(id).addEventListener(
+        "change",
+        jarvisCalculateLotSize
+    );
+});
 </script>
 </body>
 </html>
