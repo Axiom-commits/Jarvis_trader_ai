@@ -688,7 +688,7 @@ function jarvisCalculateLotSize() {
     const lotSize = riskMoney / (stopPips * 10);
 
     lotInput.value = lotSize >= 0.01
-        ? (Math.floor(lotSize * 100) / 100).toFixed(2)
+        ? (Math.floor((lotSize + 0.000001) * 100) / 100).toFixed(2)
         : "0.00";
 }
 
