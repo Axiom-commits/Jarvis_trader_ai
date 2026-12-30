@@ -360,6 +360,93 @@ footer {
 <script src="scanner.js"></script>
 <script src="app.js"></script>
 <script>
+  // JARVIS V3 - BUILT-IN SCANNER ENGINE
+window.JarvisScanner = {
+    analyse: function(symbol, candles) {
+        if (!candles || candles.length < 50) {
+            return {
+                symbol: symbol,
+                signal: "WAIT",
+                reason: "Not enough candle data"
+            };
+        }
+
+        const prices = candles.map(c => Number(c.close));
+
+        if (!prices.every(Number.isFinite)) {
+            return {
+                symbol: symbol,
+                signal: "WAIT",
+                reason: "Invalid candle data"
+            };
+        }
+
+        function calculateEMA(values, period) {
+            const multiplier = 2 / (period + 1);
+            let ema = values.slice(0, period)
+                .reduce((a, b) => a + b, 0) / period;
+
+            for (let i = period; i < values.length; i++) {
+                ema = (values[i] - ema) * multiplier + ema;
+            }
+            return ema;
+        }
+
+        function calculateRSI(values, period = 14) {
+            let gains = 0;
+            let losses = 0;
+
+            for (let i = 1; i <= period; i++) {
+                const change = values[i] - values[i - 1];
+                gains += Math.max(change, 0);
+                losses += Math.max(-change, 0);
+            }
+
+            let avgGain = gains / period;
+            let avgLoss = losses / period;
+
+            for (let i = period + 1; i < values.length; i++) {
+                const change = values[i] - values[i - 1];
+                avgGain = (avgGain * 13 + Math.max(change, 0)) / 14;
+                avgLoss = (avgLoss * 13 + Math.max(-change, 0)) / 14;
+            }
+
+            if (avgLoss === 0) return 100;
+
+            return 100 - (100 / (1 + avgGain / avgLoss));
+        }
+
+        const ema20 = calculateEMA(prices, 20);
+        const ema50 = calculateEMA(prices, 50);
+        const rsi = calculateRSI(prices);
+        const latest = prices[prices.length - 1];
+
+        let signal = "WAIT";
+
+        if (ema20 > ema50 && latest > ema20 &&
+            rsi > 50 && rsi < 70) {
+            signal = "BUY";
+        }
+
+        if (ema20 < ema50 && latest < ema20 &&
+            rsi < 50 && rsi > 30) {
+            signal = "SELL";
+        }
+
+        return {
+            symbol,
+            signal,
+            price: latest,
+            ema20,
+            ema50,
+            rsi,
+            timeframe: "M15",
+            execution: "DISABLED"
+        };
+    }
+};
+
+console.log("JARVIS scanner engine loaded.");
 const JARVIS_API = "https://biquote.io/api/";
 
 async function jarvisScanMarket() {
