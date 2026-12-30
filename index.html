@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#08111f">
+  <title>JARVIS TRADER AI</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">J</div><div><h1>JARVIS TRADER</h1><p>AI FOREX ASSISTANT</p></div></div>
+    <span class="pill demo">DEMO / SIMULATION</span>
+  </header>
+
+  <main class="container">
+    <section class="welcome">
+      <div><p class="eyebrow">PERSONAL TRADING SYSTEM</p><h2>Good day. Ready to analyse?</h2><p class="muted">Your trading assistant is in safe simulation mode.</p></div>
+      <div class="status"><span class="dot"></span> Broker not connected</div>
+    </section>
+
+    <section class="stats">
+      <article class="panel stat"><p>Demo balance</p><strong id="balance">$10,000.00</strong><small>Sample value — not your FXPro balance</small></article>
+      <article class="panel stat"><p>Open positions</p><strong id="openCount">0</strong><small>Simulated positions only</small></article>
+      <article class="panel stat"><p>Today's simulated P/L</p><strong id="pnl">$0.00</strong><small>Not real trading profit</small></article>
+    </section>
+
+    <section class="grid">
+      <article class="panel market-panel">
+        <div class="section-heading"><div><p class="eyebrow">MARKET WATCH</p><h3>Watchlist</h3></div><span class="tag">SAMPLE DATA</span></div>
+        <div class="market-row"><div><b>EUR/USD</b><small>Euro / US Dollar</small></div><strong>1.08420</strong><span class="neutral">Sample</span></div>
+        <div class="market-row"><div><b>GBP/USD</b><small>British Pound / US Dollar</small></div><strong>1.27150</strong><span class="neutral">Sample</span></div>
+        <div class="market-row"><div><b>XAU/USD</b><small>Gold / US Dollar</small></div><strong>2,345.60</strong><span class="neutral">Sample</span></div>
+        <p class="note">These are fictional example prices. Do not use them to place trades.</p>
+      </article>
+
+      <article class="panel analysis-panel">
+        <div class="section-heading"><div><p class="eyebrow">JARVIS INTELLIGENCE</p><h3>Signal analysis</h3></div><span class="tag blue">DEMO</span></div>
+        <label for="pair">Choose market</label>
+        <select id="pair"><option>EUR/USD</option><option>GBP/USD</option><option>XAU/USD</option></select>
+        <label for="timeframe">Timeframe</label>
+        <select id="timeframe"><option>15 minutes</option><option>1 hour</option><option>4 hours</option><option>1 day</option></select>
+        <button class="primary" id="analyseBtn">Run sample analysis</button>
+        <div class="signal-box" aria-live="polite"><span class="signal-label">CURRENT SAMPLE SIGNAL</span><strong id="signal">WAIT</strong><p id="signalText">Run an analysis to see an example signal. This is not a live market recommendation.</p></div>
+      </article>
+    </section>
+
+    <section class="panel approval">
+      <div class="section-heading"><div><p class="eyebrow">CONTROL CENTRE</p><h3>Trade approval</h3></div><span class="tag green">APPROVAL REQUIRED</span></div>
+      <p class="muted">Real-money execution is disabled. This version cannot connect to FXPro or place orders.</p>
+      <div class="approval-empty"><div class="lock">⌑</div><div><b>No pending orders</b><p>When broker integration is added, JARVIS must show the instrument, direction, volume, stop loss and take profit for your approval.</p></div></div>
+      <button class="secondary" id="safetyBtn">View safety rules</button>
+    </section>
+
+    <section class="panel activity">
+      <div class="section-heading"><div><p class="eyebrow">SYSTEM LOG</p><h3>Recent activity</h3></div><button class="text-button" id="clearLog">Clear</button></div>
+      <ul id="log"><li><span class="log-dot"></span><span>JARVIS dashboard loaded in simulation mode.</span><time>Now</time></li></ul>
+    </section>
+
+    <footer>JARVIS TRADER AI · Version 0.1 · Educational demo only</footer>
+  </main>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
