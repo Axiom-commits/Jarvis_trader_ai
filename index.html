@@ -166,4 +166,28 @@ function rejectJarvisTrade(id) {
 
   <p>Execution: DISABLED</p>
   <p>All trades require your approval.</p>
-</section>
+</section><script src="scanner.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const button = document.getElementById("scan-button");
+  const pair = document.getElementById("forex-pair");
+  const result = document.getElementById("scanner-result");
+  const status = document.getElementById("scanner-status");
+
+  button.addEventListener("click", function () {
+    const symbol = pair.value;
+
+    status.textContent = "Market data: NOT CONNECTED";
+
+    result.innerHTML = `
+      <h3>Signal: WAIT</h3>
+      <p>Pair: ${symbol}</p>
+      <p>Waiting for genuine MT5 candle data.</p>
+      <p>EMA and RSI analysis is ready, but no market feed is connected.</p>
+    `;
+  });
+});
+</script>
+
+<script src="app.js"></script>
