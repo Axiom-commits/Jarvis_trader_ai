@@ -414,7 +414,7 @@ async function jarvisScanMarket() {
 
     } catch (error) {
         status.textContent = "DATA CONNECTION ERROR";
-        result.textContent = error.message +
+        result.textContent = "Connection failed: " + error.message;
             ". Check your internet connection or data provider.";
     }
 
