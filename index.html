@@ -359,7 +359,71 @@ footer {
 
 <script src="scanner.js"></script>
 <script src="app.js"></script>
+<script>
+const JARVIS_API = "https://biquote.io/api/";
 
+async function jarvisScanMarket() {
+    const pair = document.getElementById("forex-pair").value;
+    const status = document.getElementById("scanner-status");
+    const result = document.getElementById("scanner-result");
+    const button = document.getElementById("scan-button");
+
+    button.disabled = true;
+    status.textContent = "JARVIS: FETCHING MARKET DATA...";
+    result.textContent = "Analysing " + pair + "...";
+
+    try {
+        const response = await fetch(
+            JARVIS_API + pair + "/ohlc?interval=15m&limit=100"
+        );
+
+        if (!response.ok) {
+            throw new Error("Market data unavailable");
+        }
+
+        const data = await response.json();
+
+        const candles = data.bars
+            .filter(c => c.isOpen === false)
+            .reverse()
+            .map(c => ({
+                close: Number(c.close)
+            }));
+
+        if (!window.JarvisScanner) {
+            throw new Error("Scanner engine not loaded");
+        }
+
+        const analysis = window.JarvisScanner.analyse(
+            pair,
+            candles
+        );
+
+        status.textContent = "JARVIS ANALYSIS COMPLETE";
+
+        result.innerHTML = `
+            <h3>${analysis.symbol}: ${analysis.signal}</h3>
+            <p>Price: ${analysis.price ?? "Unavailable"}</p>
+            <p>EMA 20: ${analysis.ema20 ?? "Unavailable"}</p>
+            <p>EMA 50: ${analysis.ema50 ?? "Unavailable"}</p>
+            <p>RSI 14: ${analysis.rsi ?? "Unavailable"}</p>
+            <p>Timeframe: M15</p>
+            <p>Execution: DISABLED</p>
+            <p>${analysis.reason ?? "Signal based on technical indicators."}</p>
+        `;
+
+    } catch (error) {
+        status.textContent = "DATA CONNECTION ERROR";
+        result.textContent = error.message +
+            ". Check your internet connection or data provider.";
+    }
+
+    button.disabled = false;
+}
+
+document.getElementById("scan-button")
+    .addEventListener("click", jarvisScanMarket);
+</script>
 </body>
 </html>
 
