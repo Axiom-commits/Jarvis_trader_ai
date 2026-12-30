@@ -1,151 +1,289 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#08111f">
-  <title>JARVIS TRADER AI</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JARVIS V3 | Forex Intelligence</title>
+
+<link rel="stylesheet" href="style.css">
+
+<style>
+:root {
+  --bg:#080d18;
+  --panel:#111c2e;
+  --panel2:#19283e;
+  --text:#edf3ff;
+  --muted:#91a5c2;
+  --accent:#27d7c5;
+  --border:#2b405d;
+}
+
+* {
+  box-sizing:border-box;
+}
+
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+}
+
+header {
+  padding:20px;
+  background:#101a2b;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+
+header h1 {
+  margin:0;
+  letter-spacing:2px;
+}
+
+header h1 span {
+  color:var(--accent);
+}
+
+header p {
+  font-size:10px;
+  color:var(--muted);
+  letter-spacing:2px;
+}
+
+.mode {
+  color:var(--accent);
+  border:1px solid var(--accent);
+  border-radius:20px;
+  padding:8px 12px;
+  font-size:11px;
+}
+
+main {
+  max-width:900px;
+  margin:auto;
+  padding:15px;
+}
+
+.panel {
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:13px;
+  padding:18px;
+  margin-bottom:17px;
+}
+
+h2 {
+  font-size:19px;
+  margin-top:0;
+}
+
+.muted {
+  color:var(--muted);
+  font-size:13px;
+}
+
+.stats {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:9px;
+}
+
+.stat {
+  background:var(--panel2);
+  padding:12px;
+  border-radius:9px;
+  overflow-wrap:anywhere;
+}
+
+.stat p {
+  color:var(--muted);
+  font-size:11px;
+}
+
+.stat h3 {
+  color:var(--accent);
+  font-size:17px;
+}
+
+label {
+  display:block;
+  margin:14px 0 7px;
+  font-size:13px;
+}
+
+input,select {
+  width:100%;
+  padding:13px;
+  background:#091322;
+  color:white;
+  border:1px solid #344c6b;
+  border-radius:8px;
+  font-size:15px;
+}
+
+button {
+  width:100%;
+  padding:14px;
+  border:0;
+  border-radius:8px;
+  margin-top:14px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+button:disabled {
+  opacity:.5;
+}
+
+.primary {
+  background:var(--accent);
+  color:#07121c;
+}
+
+.approve {
+  background:#176f50;
+  color:white;
+}
+
+.reject {
+  background:#a53748;
+  color:white;
+}
+
+.row {
+  display:flex;
+  gap:10px;
+}
+
+.status {
+  color:#f2c46d;
+  font-size:13px;
+  overflow-wrap:anywhere;
+}
+
+.result {
+  margin-top:14px;
+  background:#091525;
+  border:1px solid var(--border);
+  border-radius:9px;
+  padding:14px;
+  white-space:pre-line;
+  overflow-wrap:anywhere;
+  line-height:1.6;
+}
+
+.warning {
+  border-color:#8b6830;
+  color:#e9d4a3;
+  font-size:13px;
+}
+
+footer {
+  text-align:center;
+  color:var(--muted);
+  padding:25px;
+  font-size:12px;
+}
+
+@media(max-width:450px) {
+  .stats {
+    grid-template-columns:1fr;
+  }
+
+  .row {
+    flex-direction:column;
+    gap:0;
+  }
+}
+</style>
 </head>
+
 <body>
-  <header class="topbar">
-    <div class="brand"><div class="brand-mark">J</div><div><h1>JARVIS TRADER</h1><p>AI FOREX ASSISTANT</p></div></div>
-    <span class="pill demo">DEMO / SIMULATION</span>
-  </header>
 
-  <main class="container">
-    <section class="welcome">
-      <div><p class="eyebrow">PERSONAL TRADING SYSTEM</p><h2>Good day. Ready to analyse?</h2><p class="muted">Your trading assistant is in safe simulation mode.</p></div>
-      <div class="status"><span class="dot"></span> Broker not connected</div>
-    </section>
-
-    <section class="stats">
-      <article class="panel stat"><p>Demo balance</p><strong id="balance">$10,000.00</strong><small>Sample value — not your FXPro balance</small></article>
-      <article class="panel stat"><p>Open positions</p><strong id="openCount">0</strong><small>Simulated positions only</small></article>
-      <article class="panel stat"><p>Today's simulated P/L</p><strong id="pnl">$0.00</strong><small>Not real trading profit</small></article>
-    </section>
-
-    <section class="grid">
-      <article class="panel market-panel">
-        <div class="section-heading"><div><p class="eyebrow">MARKET WATCH</p><h3>Watchlist</h3></div><span class="tag">SAMPLE DATA</span></div>
-        <div class="market-row"><div><b>EUR/USD</b><small>Euro / US Dollar</small></div><strong>1.08420</strong><span class="neutral">Sample</span></div>
-        <div class="market-row"><div><b>GBP/USD</b><small>British Pound / US Dollar</small></div><strong>1.27150</strong><span class="neutral">Sample</span></div>
-        <div class="market-row"><div><b>XAU/USD</b><small>Gold / US Dollar</small></div><strong>2,345.60</strong><span class="neutral">Sample</span></div>
-        <p class="note">These are fictional example prices. Do not use them to place trades.</p>
-      </article>
-
-      <article class="panel analysis-panel">
-        <div class="section-heading"><div><p class="eyebrow">JARVIS INTELLIGENCE</p><h3>Signal analysis</h3></div><span class="tag blue">DEMO</span></div>
-        <label for="pair">Choose market</label>
-        <select id="pair"><option>EUR/USD</option><option>GBP/USD</option><option>XAU/USD</option></select>
-        <label for="timeframe">Timeframe</label>
-        <select id="timeframe"><option>15 minutes</option><option>1 hour</option><option>4 hours</option><option>1 day</option></select>
-        <button class="primary" id="analyseBtn">Run sample analysis</button>
-        <div class="signal-box" aria-live="polite"><span class="signal-label">CURRENT SAMPLE SIGNAL</span><strong id="signal">WAIT</strong><p id="signalText">Run an analysis to see an example signal. This is not a live market recommendation.</p></div>
-      </article>
-    </section>
-
-    <section class="panel approval">
-      <div class="section-heading"><div><p class="eyebrow">CONTROL CENTRE</p><h3>Trade approval</h3></div><span class="tag green">APPROVAL REQUIRED</span></div>
-      <p class="muted">Real-money execution is disabled. This version cannot connect to FXPro or place orders.</p>
-      <div class="approval-empty"><div class="lock">⌑</div><div><b>No pending orders</b><p>When broker integration is added, JARVIS must show the instrument, direction, volume, stop loss and take profit for your approval.</p></div></div>
-      <button class="secondary" id="safetyBtn">View safety rules</button>
-    </section>
-
-    <section class="panel activity">
-      <div class="section-heading"><div><p class="eyebrow">SYSTEM LOG</p><h3>Recent activity</h3></div><button class="text-button" id="clearLog">Clear</button></div>
-      <ul id="log"><li><span class="log-dot"></span><span>JARVIS dashboard loaded in simulation mode.</span><time>Now</time></li></ul>
-    </section>
-
-    <footer>JARVIS TRADER AI · Version 0.1 · Educational demo only</footer>
-  </main>
-  <div class="toast" id="toast" role="status"></div>
-  <script src="app.js"></script>
-</body>
-</html>
-
-<section id="trading-panel" style="padding:20px;background:#101827;color:white;border-radius:15px;margin:15px;">
-  <h2>JARVIS TRADING CONTROL</h2>
-
-  <label>Currency pair</label>
-  <select id="pair">
-    <option>EURUSD</option>
-    <option>GBPUSD</option>
-    <option>USDJPY</option>
-    <option>XAUUSD</option>
-  </select>
-
-  <p>Entry price</p>
-  <input id="entry" type="number" step="any" placeholder="Enter price">
-
-  <p>Stop loss</p>
-  <input id="sl" type="number" step="any" placeholder="Stop loss">
-
-  <p>Take profit</p>
-  <input id="tp" type="number" step="any" placeholder="Take profit">
-
-  <p>Trade size (lots)</p>
-  <input id="lots" type="number" value="0.01" step="0.01">
-
-  <div style="display:flex;gap:10px;margin-top:15px;">
-    <button onclick="createJarvisTrade('BUY')">BUY</button>
-    <button onclick="createJarvisTrade('SELL')">SELL</button>
+<header>
+  <div>
+    <h1>JARVIS <span>V3</span></h1>
+    <p>FOREX INTELLIGENCE SYSTEM</p>
   </div>
+  <div class="mode">DEMO MODE</div>
+</header>
 
-  <div id="trade-result" style="margin-top:15px;">
-    Waiting for trade...
+<main>
+
+<section class="panel">
+  <h2>Trading Dashboard</h2>
+
+  <div class="stats">
+    <div class="stat">
+      <p>Demo Balance</p>
+      <h3 id="balance">$10,000.00</h3>
+    </div>
+
+    <div class="stat">
+      <p>Open Positions</p>
+      <h3 id="position-count">0</h3>
+    </div>
+
+    <div class="stat">
+      <p>Today's Simulations</p>
+      <h3 id="trade-count">0</h3>
+    </div>
   </div>
 </section>
 
-<script>
-function createJarvisTrade(direction) {
-  try {
-    const trade = window.Jarvis.createTrade(
-      direction,
-      Number(document.getElementById('entry').value),
-      Number(document.getElementById('sl').value),
-      Number(document.getElementById('tp').value),
-      Number(document.getElementById('lots').value)
-    );
+<section class="panel">
+  <h2>JARVIS Forex Scanner</h2>
+  <p class="muted">
+    Analyse forex candles using EMA 20, EMA 50 and RSI 14.
+  </p>
 
-    const result = document.getElementById('trade-result');
+  <label for="forex-pair">Select Forex Pair</label>
 
-    result.innerHTML = `
-      <h3>Trade awaiting approval</h3>
-      <p>${trade.direction} ${document.getElementById('pair').value}</p>
-      <p>Entry: ${trade.entry}</p>
-      <p>Stop loss: ${trade.stopLoss}</p>
-      <p>Take profit: ${trade.takeProfit}</p>
-      <button onclick="approveJarvisTrade(${trade.id})">APPROVE SIMULATION</button>
-      <button onclick="rejectJarvisTrade(${trade.id})">REJECT</button>
-    `;
-  } catch (error) {
-    alert(error.message);
-  }
-}
+  <select id="forex-pair">
+    <option value="EURUSD">EUR/USD</option>
+    <option value="GBPUSD">GBP/USD</option>
+    <option value="USDJPY">USD/JPY</option>
+    <option value="USDCHF">USD/CHF</option>
+    <option value="AUDUSD">AUD/USD</option>
+    <option value="USDCAD">USD/CAD</option>
+    <option value="NZDUSD">NZD/USD</option>
+    <option value="EURGBP">EUR/GBP</option>
+    <option value="EURJPY">EUR/JPY</option>
+    <option value="GBPJPY">GBP/JPY</option>
+    <option value="AUDJPY">AUD/JPY</option>
+    <option value="EURAUD">EUR/AUD</option>
+    <option value="EURCHF">EUR/CHF</option>
+    <option value="GBPAUD">GBP/AUD</option>
+    <option value="GBPCAD">GBP/CAD</option>
+    <option value="NZDJPY">NZD/JPY</option>
+    <option value="AUDCAD">AUD/CAD</option>
+    <option value="CADJPY">CAD/JPY</option>
+  </select>
 
-function approveJarvisTrade(id) {
-  window.Jarvis.approveTrade(id);
-  document.getElementById('trade-result').innerHTML =
-    'SIMULATED TRADE OPENED';
-}
+  <button id="scan-button" class="primary">
+    ANALYSE MARKET
+  </button>
 
-function rejectJarvisTrade(id) {
-  window.Jarvis.rejectTrade(id);
-  document.getElementById('trade-result').innerHTML =
-    'TRADE REJECTED';
-}
-</script>
-<script src="scanner.js"></script>
-<section id="forex-scanner">
-  <h2>JARVIS V3 — FOREX SCANNER</h2>
-
-  <p id="scanner-status">
+  <p id="scanner-status" class="status">
     Market data: NOT CONNECTED
   </p>
 
-  <label for="forex-pair">Select forex pair</label>
-  <select id="forex-pair">
+  <div id="scanner-result" class="result">
+    Signal: WAIT
+
+    Select a pair to begin analysis.
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Manual Demo Trade</h2>
+
+  <label for="trade-pair">Forex Pair</label>
+  <select id="trade-pair">
     <option value="EURUSD">EUR/USD</option>
     <option value="GBPUSD">GBP/USD</option>
     <option value="USDJPY">USD/JPY</option>
@@ -155,101 +293,73 @@ function rejectJarvisTrade(id) {
     <option value="NZDUSD">NZD/USD</option>
   </select>
 
-  <button id="scan-button" type="button">
-    ANALYSE MARKET
+  <label for="direction">Direction</label>
+  <select id="direction">
+    <option value="BUY">BUY</option>
+    <option value="SELL">SELL</option>
+  </select>
+
+  <label for="entry">Entry Price</label>
+  <input id="entry" type="number" step="any"
+  placeholder="Enter price">
+
+  <label for="stop-loss">Stop Loss</label>
+  <input id="stop-loss" type="number" step="any"
+  placeholder="Enter stop loss">
+
+  <label for="take-profit">Take Profit</label>
+  <input id="take-profit" type="number" step="any"
+  placeholder="Enter take profit">
+
+  <label for="lot-size">Lot Size</label>
+  <input id="lot-size" type="number" value="0.01"
+  min="0.01" step="0.01">
+
+  <button id="create-trade" class="primary">
+    CREATE DEMO TRADE
   </button>
 
-  <div id="scanner-result">
-    <h3>Signal: WAIT</h3>
-    <p>Waiting for market data.</p>
+  <div id="trade-message" class="result">
+    No trade awaiting approval.
   </div>
 
-  <p>Execution: DISABLED</p>
-  <p>All trades require your approval.</p>
-</section><script src="scanner.js"></script>
+  <div class="row">
+    <button id="approve-trade" class="approve">
+      APPROVE DEMO
+    </button>
 
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-  const button = document.getElementById("scan-button");
-  const pair = document.getElementById("forex-pair");
-  const result = document.getElementById("scanner-result");
-  const status = document.getElementById("scanner-status");
+    <button id="reject-trade" class="reject">
+      REJECT TRADE
+    </button>
+  </div>
+</section>
 
-  button.addEventListener("click", function () {
-    const symbol = pair.value;
+<section class="panel">
+  <h2>Open Simulated Positions</h2>
 
-    status.textContent = "Market data: NOT CONNECTED";
+  <div id="positions" class="result">
+    No simulated positions yet.
+  </div>
+</section>
 
-    result.innerHTML = `
-      <h3>Signal: WAIT</h3>
-      <p>Pair: ${symbol}</p>
-      <p>Waiting for genuine MT5 candle data.</p>
-      <p>EMA and RSI analysis is ready, but no market feed is connected.</p>
-    `;
-  
-document.addEventListener("DOMContentLoaded", function () {
-  const button = document.getElementById("scan-button");
-  const pair = document.getElementById("forex-pair");
-  const result = document.getElementById("scanner-result");
-  const status = document.getElementById("scanner-status");
+<section class="panel warning">
+  <h3>System Safety</h3>
+  <p>Trading mode: DEMO SIMULATION</p>
+  <p>FXPro MT5 connection: NOT CONNECTED</p>
+  <p>Automatic execution: DISABLED</p>
+  <p>Live-money trading: DISABLED</p>
+  <p>All approvals are local simulations only.</p>
+</section>
 
-  button.addEventListener("click", async function () {
-    const symbol = pair.value;
-    button.disabled = true;
-    status.textContent = "Connecting to market data...";
+</main>
 
-    try {
-      const url =
-        `https://biquote.io/api/${symbol}/ohlc?interval=15m&limit=100`;
+<footer>
+  JARVIS V3 | Forex Intelligence Project
+</footer>
 
-      const response = await fetch(url);
-
-      if (!response.ok) {
-        throw new Error("Market data request failed.");
-      }
-
-      const data = await response.json();
-
-      if (!Array.isArray(data.bars)) {
-        throw new Error("Unexpected candle data format.");
-      }
-
-      // Remove unfinished candles and sort oldest first.
-      const candles = data.bars
-        .filter(c => c.isOpen === false)
-        .sort((a, b) =>
-          new Date(a.openTime) - new Date(b.openTime)
-        );
-
-      if (!window.JarvisScanner) {
-        throw new Error("Scanner engine not loaded.");
-      }
-
-      const analysis =
-        window.JarvisScanner.analyse(symbol, candles);
-
-      status.textContent =
-        "Data source: BiQuote | " + candles.length + " closed candles";
-
-      result.textContent = [
-        "PAIR: " + symbol,
-        "SIGNAL: " + analysis.signal,
-        "PRICE: " + (analysis.price ?? "Unavailable"),
-        "EMA 20: " + (analysis.ema20 ?? "Unavailable"),
-        "EMA 50: " + (analysis.ema50 ?? "Unavailable"),
-        "RSI: " + (analysis.rsi ?? "Unavailable"),
-        "TIMEFRAME: M15",
-        "EXECUTION: DISABLED",
-        "Manual approval required."
-      ].join("\n");
-
-    } catch (error) {
-      status.textContent = "Market data connection failed.";
-      result.textContent = error.message;
-    } finally {
-      button.disabled = false;
-    }
-  });
-});
-
+<script src="scanner.js"></script>
 <script src="app.js"></script>
+
+</body>
+</html>
+
