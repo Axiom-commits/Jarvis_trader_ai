@@ -63,3 +63,76 @@
   <script src="app.js"></script>
 </body>
 </html>
+
+<section id="trading-panel" style="padding:20px;background:#101827;color:white;border-radius:15px;margin:15px;">
+  <h2>JARVIS TRADING CONTROL</h2>
+
+  <label>Currency pair</label>
+  <select id="pair">
+    <option>EURUSD</option>
+    <option>GBPUSD</option>
+    <option>USDJPY</option>
+    <option>XAUUSD</option>
+  </select>
+
+  <p>Entry price</p>
+  <input id="entry" type="number" step="any" placeholder="Enter price">
+
+  <p>Stop loss</p>
+  <input id="sl" type="number" step="any" placeholder="Stop loss">
+
+  <p>Take profit</p>
+  <input id="tp" type="number" step="any" placeholder="Take profit">
+
+  <p>Trade size (lots)</p>
+  <input id="lots" type="number" value="0.01" step="0.01">
+
+  <div style="display:flex;gap:10px;margin-top:15px;">
+    <button onclick="createJarvisTrade('BUY')">BUY</button>
+    <button onclick="createJarvisTrade('SELL')">SELL</button>
+  </div>
+
+  <div id="trade-result" style="margin-top:15px;">
+    Waiting for trade...
+  </div>
+</section>
+
+<script>
+function createJarvisTrade(direction) {
+  try {
+    const trade = window.Jarvis.createTrade(
+      direction,
+      Number(document.getElementById('entry').value),
+      Number(document.getElementById('sl').value),
+      Number(document.getElementById('tp').value),
+      Number(document.getElementById('lots').value)
+    );
+
+    const result = document.getElementById('trade-result');
+
+    result.innerHTML = `
+      <h3>Trade awaiting approval</h3>
+      <p>${trade.direction} ${document.getElementById('pair').value}</p>
+      <p>Entry: ${trade.entry}</p>
+      <p>Stop loss: ${trade.stopLoss}</p>
+      <p>Take profit: ${trade.takeProfit}</p>
+      <button onclick="approveJarvisTrade(${trade.id})">APPROVE SIMULATION</button>
+      <button onclick="rejectJarvisTrade(${trade.id})">REJECT</button>
+    `;
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+function approveJarvisTrade(id) {
+  window.Jarvis.approveTrade(id);
+  document.getElementById('trade-result').innerHTML =
+    'SIMULATED TRADE OPENED';
+}
+
+function rejectJarvisTrade(id) {
+  window.Jarvis.rejectTrade(id);
+  document.getElementById('trade-result').innerHTML =
+    'TRADE REJECTED';
+}
+</script>
