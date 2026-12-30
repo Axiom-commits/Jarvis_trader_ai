@@ -300,24 +300,33 @@ footer {
   </select>
 
   <label for="entry">Entry Price</label>
-  <input id="entry" type="number" step="any"
-  placeholder="Enter price">
+  
+<div id="jarvis-risk-panel" style="
+    background:#172333;
+    padding:15px;
+    border-radius:12px;
+    margin:15px 0;
+    color:white;
+">
+    <h3>JARVIS RISK MANAGEMENT</h3>
 
-  <label for="stop-loss">Stop Loss</label>
-  <input id="stop-loss" type="number" step="any"
-  placeholder="Enter stop loss">
+    <p>Risk per trade: <strong>0.5%</strong></p>
 
-  <label for="take-profit">Take Profit</label>
-  <input id="take-profit" type="number" step="any"
-  placeholder="Enter take profit">
+    <p>Demo balance: <strong id="jarvis-risk-balance">$10,000</strong></p>
 
-  <label for="lot-size">Lot Size</label>
-  <input id="lot-size" type="number" value="0.01"
-  min="0.01" step="0.01">
-<input id="entry">
-<input id="stop-loss">
-<input id="take-profit">
-<input id="lot-size">
+    <p>Maximum planned risk:
+        <strong id="jarvis-risk-amount">$50.00</strong>
+    </p>
+
+    <p>Risk-to-reward: <strong>1:2</strong></p>
+
+    <p>Target reward: <strong id="jarvis-target-reward">$100.00</strong></p>
+
+    <p style="color:#ffcc66">
+        DEMO MODE — MANUAL APPROVAL REQUIRED
+    </p>
+</div>
+
   <button id="create-trade" class="primary">
     CREATE DEMO TRADE
   </button>
