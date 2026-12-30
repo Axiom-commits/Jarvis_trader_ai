@@ -459,6 +459,46 @@ window.JarvisScanner = {
 };
 
 console.log("JARVIS scanner engine loaded.");
+  
+// JARVIS V3 - DYNAMIC RISK CALCULATOR
+
+function jarvisUpdateRisk() {
+    const balanceElement = document.getElementById("balance");
+
+    const balance = Number(
+        balanceElement.textContent.replace(/[^0-9.-]/g, "")
+    );
+
+    if (!Number.isFinite(balance) || balance <= 0) {
+        return;
+    }
+
+    const riskAmount = balance * 0.005;
+    const targetReward = riskAmount * 2;
+
+    document.getElementById("jarvis-risk-balance").textContent =
+        "$" + balance.toFixed(2);
+
+    document.getElementById("jarvis-risk-amount").textContent =
+        "$" + riskAmount.toFixed(2);
+
+    document.getElementById("jarvis-target-reward").textContent =
+        "$" + targetReward.toFixed(2);
+}
+
+// Initial calculation
+jarvisUpdateRisk();
+
+// Update when the dashboard balance changes
+const jarvisBalanceObserver = new MutationObserver(
+    jarvisUpdateRisk
+);
+
+jarvisBalanceObserver.observe(
+    document.getElementById("balance"),
+    { childList: true, characterData: true, subtree: true }
+);
+
 const JARVIS_API = "https://biquote.io/api/";
 
   
