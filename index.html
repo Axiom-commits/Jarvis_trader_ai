@@ -665,55 +665,38 @@ function jarvisCalculateLotSize() {
         .replace(/[^0-9.-]/g, "")
     );
 
-    const entry = Number(document.getElementById("entry").value);
-    const stopLoss = Number(document.getElementById("stop-loss").value);
-
+    const entry = parseFloat(document.getElementById("entry").value);
+    const stop = parseFloat(document.getElementById("stop-loss").value);
     const pair = document.getElementById("trade-pair").value;
 
     const lotInput = document.getElementById("lot-size");
-    const riskAmount = balance * 0.005;
 
-    if (
-        !Number.isFinite(entry) ||
-        !Number.isFinite(stopLoss) ||
-        entry <= 0 ||
-        stopLoss <= 0 ||
-        entry === stopLoss
-    ) {
+    if (!balance || !entry || !stop || entry === stop) {
         lotInput.value = "0.01";
         return;
     }
 
-    const pipSize = pair.includes("JPY") ? 0.01 : 0.0001;
-    const stopPips = Math.abs(entry - stopLoss) / pipSize;
-
-    if (stopPips <= 0) return;
-
-    // Approximate pip value for USD-quoted pairs only.
     if (!pair.endsWith("USD")) {
         lotInput.value = "0.01";
         return;
     }
 
-    const pipValuePerLot = 10;
-    const calculatedLot =
-        riskAmount / (stopPips * pipValuePerLot);
+    const pipSize = 0.0001;
+    const stopPips = Math.abs(entry - stop) / pipSize;
 
-    const safeLot = Math.floor(calculatedLot * 100) / 100;
+    const riskMoney = balance * 0.005;
+    const lotSize = riskMoney / (stopPips * 10);
 
-    lotInput.value = Math.max(0.01, safeLot).toFixed(2);
+    lotInput.value = lotSize >= 0.01
+        ? (Math.floor(lotSize * 100) / 100).toFixed(2)
+        : "0.00";
 }
 
 ["entry", "stop-loss", "trade-pair"].forEach(id => {
-    document.getElementById(id).addEventListener(
-        "input",
-        jarvisCalculateLotSize
-    );
+    const field = document.getElementById(id);
 
-    document.getElementById(id).addEventListener(
-        "change",
-        jarvisCalculateLotSize
-    );
+    field.addEventListener("input", jarvisCalculateLotSize);
+    field.addEventListener("change", jarvisCalculateLotSize);
 });
 </script>
 </body>
